@@ -2,10 +2,12 @@
   "manifest_version": 3,
   "name": "Charioteer: a line from the epics",
   "short_name": "Charioteer",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "minimum_chrome_version": "127",
-  "description": "Short stories from the Ramayana and Mahabharata, in plain English, each with a lesson for your day. One opens with every new tab.",
-  "background": { "service_worker": "js/background.js" },
+  "description": "Stories from the Ramayana and Mahabharata in plain English, one on every new tab. Tell it what weighs on you; Gemini picks one.",
+  "background": {
+    "service_worker": "js/background.js"
+  },
   "action": {
     "default_title": "Charioteer (Alt+K)",
     "default_popup": "popup.html",
@@ -16,7 +18,9 @@
   },
   "commands": {
     "_execute_action": {
-      "suggested_key": { "default": "Alt+K" },
+      "suggested_key": {
+        "default": "Alt+K"
+      },
       "description": "Open Charioteer"
     }
   },
@@ -26,5 +30,8 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage", "tabs"]
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ]
 }

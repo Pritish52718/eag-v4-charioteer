@@ -86,7 +86,12 @@ button.primary:hover { background-color: #fff2cf; }
 
 /* ── Header ─────────────────────────────────────────── */
 
-.top { padding: 14px 18px 0; }
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 0 18px;
+}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -94,6 +99,17 @@ button.primary:hover { background-color: #fff2cf; }
   font: italic 500 1.1rem var(--serif);
 }
 .wheel { width: 20px; height: 20px; color: var(--turmeric); }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  color: var(--pale-dim);
+}
+.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn:hover, .icon-btn[aria-expanded="true"] { color: var(--pale); }
 
 .stage {
   display: flex;
@@ -206,11 +222,71 @@ body[data-view="full"] .caption,
 body[data-view="full"] .feelings { display: none; }   /* reading now; closing the story brings them back */
 
 /* Unfolded, the window grows wider so the story fits under Chrome's 600px height limit. */
-body[data-view="full"] { --popup-w: 600px; --leaf-w: 568px; }
-body[data-view="full"] .stage { gap: 10px; padding-bottom: 12px; }
-body[data-view="full"] .bundle { padding-block: 0.6rem; gap: 0.5rem; }
-body[data-view="full"] .leaf { padding-block: 0.85rem; }
+body[data-view="full"],
+body[data-view="asked"] { --popup-w: 600px; --leaf-w: 568px; }
+body[data-view="full"] .stage,
+body[data-view="asked"] .stage { gap: 10px; padding-bottom: 12px; }
+body[data-view="full"] .bundle,
+body[data-view="asked"] .bundle { padding-block: 0.6rem; gap: 0.5rem; }
+body[data-view="full"] .leaf,
+body[data-view="asked"] .leaf { padding-block: 0.85rem; }
 body[data-view="full"] .leaf-line { padding-block: 0.95rem; }
+
+/* Asked in your own words: the story Gemini chose, then its answer. Nothing else. */
+body:not([data-view="asked"]) .leaf-answer,
+body:not([data-view="asked"]) .ask-foot { display: none; }
+body[data-view="asked"] .leaf-line,
+body[data-view="asked"] .leaf-lesson,
+body[data-view="asked"] .note,
+body[data-view="asked"] .caption,
+body[data-view="asked"] #toggle-story,
+body[data-view="asked"] .feelings { display: none; }
+
+.answer-status {
+  margin: 0;
+  font: italic 400 1rem/1.5 var(--serif);
+  color: var(--ink-soft);
+}
+.answer {
+  margin: 0;
+  font: 400 1rem/1.5 var(--serif);
+  text-wrap: pretty;
+}
+.answer.step { margin-top: 0.5rem; }
+.answer-status:not([hidden]) + .answer:not([hidden]) { margin-top: 0.5rem; }
+/* a soft caret at the end of text that is still arriving */
+.streaming::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background: currentColor;
+  opacity: 0.45;
+  animation: blink 0.9s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.help {
+  margin: 0.6rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(90, 60, 20, 0.4);
+  font: 400 0.92rem/1.45 var(--sans);
+}
+
+.ask-foot {
+  width: var(--leaf-w);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ask-meta {
+  flex: 1;
+  margin: 0;
+  font: 400 0.82rem/1.35 var(--sans);
+  color: var(--pale-dim);
+}
+#ask-back { flex: none; }
 
 .caption {
   margin: -0.35rem 0 0;
@@ -249,6 +325,57 @@ body[data-view="full"] .leaf-line { padding-block: 0.95rem; }
 }
 .chip[aria-pressed="true"] { background-color: var(--leaf); border-color: var(--leaf); color: var(--ink); }
 
+/* ── In your own words ──────────────────────────────── */
+
+.own-words {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 0.9rem;
+}
+.own-words label {
+  font: italic 400 1rem var(--serif);
+  color: var(--pale);
+  text-align: center;
+}
+textarea, input, select {
+  width: 100%;
+  font: 400 1rem/1.45 var(--serif);
+  color: var(--pale);
+  background: rgba(234, 220, 182, 0.06);
+  border: 1px solid rgba(234, 220, 182, 0.3);
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem;
+}
+textarea { resize: none; }
+textarea::placeholder, input::placeholder { color: rgba(234, 220, 182, 0.42); font-style: italic; }
+textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 1px; }
+.ask-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ask-hint {
+  flex: 1;
+  font: 400 0.8rem/1.3 var(--sans);
+  color: var(--pale-dim);
+}
+button:disabled { opacity: 0.55; cursor: default; }
+
+/* ── Settings ───────────────────────────────────────── */
+
+.settings { padding: 4px 18px 18px; }
+.settings h2 { margin: 0.4rem 0 0.8rem; font: italic 500 1.25rem var(--serif); }
+.settings form { display: flex; flex-direction: column; gap: 6px; }
+.settings label { font: 500 0.92rem var(--sans); margin-top: 0.4rem; }
+.settings input, .settings select { font-family: var(--sans); }
+.settings .small { margin: 0; font: 400 0.82rem/1.35 var(--sans); color: var(--pale-dim); }
+.settings-msg { margin: 0.3rem 0 0; font: 500 0.9rem/1.35 var(--sans); color: var(--turmeric); }
+.settings-msg:empty { display: none; }
+.settings-row { display: flex; gap: 8px; margin-top: 0.8rem; }
+.settings-row .grow { flex: 1; }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -260,4 +387,5 @@ body[data-view="full"] .leaf-line { padding-block: 0.95rem; }
 
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
+  .streaming::after { animation: none; }
 }
